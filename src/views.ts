@@ -38,7 +38,7 @@ export function formatRelative(iso: string, now = Date.now()): string {
   return formatDate(iso);
 }
 
-const STACK_MENU = `<details class="stack-menu"><summary>Shibumi Stack</summary><div class="stack-popover"><a href="https://shibumistack.dev"><span>Stack</span><small>Ship from your computer</small></a><a href="https://forms.shibumistack.dev" aria-current="page"><span>Forms</span><small>Forms for static sites</small></a><a href="https://server.shibumistack.dev"><span>Server</span><small>Run apps on your VPS</small></a></div></details>`;
+const STACK_MENU = `<details class="stack-menu"><summary>Shibumi Stack</summary><div class="stack-popover"><a href="https://shibumistack.dev"><span>Stack</span><small>Build and ship Bun apps</small></a><a href="https://server.shibumistack.dev"><span>Server</span><small>Deploy to your VPS</small></a><a href="https://forms.shibumistack.dev" aria-current="page"><span>Forms</span><small>Collect form submissions</small></a></div></details>`;
 
 export function layout(config: AppConfig, title: string, content: string, admin = false, signedIn = admin, extra: { head?: string; bodyClass?: string } = {}): string {
   const turnstileScript = config.turnstileSiteKey
@@ -49,8 +49,7 @@ export function layout(config: AppConfig, title: string, content: string, admin 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f3e8">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1510">
+  <meta name="theme-color" content="#f5f0e4">
   <meta name="color-scheme" content="light dark">
   <title>${escapeHtml(title)} · Shibumi Forms</title>
   <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
@@ -61,6 +60,7 @@ export function layout(config: AppConfig, title: string, content: string, admin 
   <meta property="og:image" content="${escapeHtml(new URL("/assets/og.png", config.publicUrl).href)}">
   <meta name="twitter:card" content="summary_large_image">
   <script src="/assets/theme.js"></script>
+  <link rel="stylesheet" href="/assets/shibumi.css">
   <link rel="stylesheet" href="/assets/styles.css">
   ${turnstileScript}${extra.head || ""}
 </head>

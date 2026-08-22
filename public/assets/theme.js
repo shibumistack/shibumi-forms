@@ -1,16 +1,22 @@
+const applyTheme = (theme) => {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", theme === "dark" ? "#1b130f" : "#f5f0e4");
+};
+
 (() => {
   let stored;
   try { stored = localStorage.getItem("shibumi-theme"); } catch {}
   const theme = stored === "light" || stored === "dark"
     ? stored
     : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  document.documentElement.dataset.theme = theme;
+  applyTheme(theme);
 })();
 
 document.addEventListener("click", (event) => {
   if (!event.target.closest("[data-theme-toggle]")) return;
   const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = theme;
+  applyTheme(theme);
   try { localStorage.setItem("shibumi-theme", theme); } catch {}
 });
 
