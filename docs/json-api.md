@@ -1,6 +1,6 @@
 # JSON API
 
-JavaScript clients can post JSON instead of a plain form. CORS is pinned to the exact origin you registered, and preflight is handled.
+JavaScript clients can post JSON instead of a plain form. The endpoint pins CORS to the exact origin you registered and answers preflight requests itself.
 
 ## Posting
 

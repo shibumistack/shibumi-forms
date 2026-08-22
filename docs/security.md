@@ -5,6 +5,7 @@ Shibumi Forms stores as little as it can and keeps what it stores inert. Each ac
 ## Authentication
 
 - Passwordless magic links, valid for 15 minutes, consumed exactly once by an explicit confirmation click. Link scanners that prefetch URLs cannot consume them.
+- Sign-in requests pass a Cloudflare Turnstile check before any email is sent, so bots cannot drain the email budget.
 - Magic-link and session tokens are stored as SHA-256 hashes. A database copy contains no usable credentials.
 - Sessions last 24 hours, or 30 days when you choose to be remembered. Every device can be revoked from the account page.
 - Account deletion requires a fresh confirmation link sent to your email; a stolen session alone cannot destroy an account.
