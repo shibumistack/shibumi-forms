@@ -11,6 +11,7 @@
 .icon-copy { mask-image: url("/assets/icons/copy.svg"); }
 .icon-check { mask-image: url("/assets/icons/check.svg"); }
 .icon-inbox { mask-image: url("/assets/icons/inbox.svg"); }
+.icon-ghost { mask-image: url("/assets/icons/ghost.svg"); }
 a { color: inherit; text-underline-offset: .18em; }
 a:hover { color: var(--accent-hover); }
 button, input { font: inherit; }
