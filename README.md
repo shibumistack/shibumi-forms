@@ -31,6 +31,8 @@ bun test
 bun audit
 ```
 
+Styling: `public/assets/shibumi.css` is the shared Shibumi Stack stylesheet, vendored from the `shibumistack.dev` repo via `scripts/sync-shibumi-css.sh`. Edit upstream and re-sync; project-specific rules go in `public/assets/styles.css`.
+
 `EMAIL_PROVIDER=discard` builds UI and discards sign-in mail without logging recipient or token. To test full sign-in, set:
 
 ```dotenv

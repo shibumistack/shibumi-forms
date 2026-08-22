@@ -24,3 +24,9 @@ Run `bun run typecheck && bun test && bun audit` after changes.
 - App reads `docs/*.md` at boot (src/docs.ts). New top-level dirs the app reads must be COPYed in Dockerfile; missing `docs/` failed deploy health check (auto-rollback restored previous release).
 - Docs copy lives in two places: `docs/*.md` (rendered at boot, served raw) and `public/about.md` + `public/llms.txt`. Copy changes need both sides.
 - SQLite CHECK constraints can't be altered; migration 004 pattern = rebuild table + `INSERT SELECT *` (column order must match 001 + 002 ALTERs).
+- `public/assets/shibumi.css` is vendored from `../shibumistack.dev/public/shibumi.css`. Never hand-edit it; change upstream, then run `scripts/sync-shibumi-css.sh`. Forms-specific rules live in `styles.css`, loaded after it.
+- Single `theme-color` meta (no media queries); `theme.js` `applyTheme()` rewrites its content on toggle. Adding a second meta breaks that.
+
+## Site styles
+
+The site's shared design layer is vendored: `public/assets/shibumi.css` is a copy of the canonical file in the shibumistack.dev repo (`public/shibumi.css`). Do not edit the vendored copy; edit the canonical file and run `scripts/sync-shibumi-css.sh` to re-pull. `public/assets/styles.css` holds only site-specific rules layered after it. Typescale is 12/14/16/18/21/25 in rem, never below 12px, never off-scale values; body is sans, headings serif, mono stack leads with `ui-monospace`.

@@ -12,6 +12,7 @@
 
 ## Recently shipped
 
+- 2026-08-22 pm: shared shibumi.css adopted (vendored + sync script), server palette, sans body typescale, single JS-updated theme-color meta, unified stack popover.
 - 2026-08-22: docs site (/docs, 7 md pages, sidebar/outline/pager, syntax highlighting, llms.txt + raw md), unslop copy pass, Dockerfile docs/ fix.
 - 2026-08-21 pm: hardening 1-10 complete + deployed (login CSRF, quotas, email budget, pivot cap, cleanup job, delete re-auth, security.txt, Turnstile live).
 - 2026-08-21 pm: brand logo rollout (header/hero/buttons/favicon/og), about page rebuild, form simplification, session-aware nav, stack popover, view transitions.
