@@ -8,7 +8,7 @@ User docs (integration, JSON API, limits, self-hosting): <https://forms.shibumis
 
 ## Development
 
-Requires Bun 1.3.14+.
+Requires Bun 1.4+.
 
 ```sh
 bun install
