@@ -307,8 +307,10 @@ dialog > form, dialog > .fine-print { margin: 1.5rem 2rem; }
 /* Not on .site-header itself: view-transition-name isolates paint and its
    ::before backdrop-filter loses the page behind it (nav blur goes dead). */
 .mark { view-transition-name: site-mark; }
-.site-header nav { view-transition-name: site-nav; }
-.site-footer { view-transition-name: site-footer; }
+/* Name drops while a stack popover is open: it isolates paint the same way,
+   which kills the popover's own backdrop-filter. */
+.site-header nav:not(:has(.stack-menu[open])) { view-transition-name: site-nav; }
+.site-footer:not(:has(.stack-menu[open])) { view-transition-name: site-footer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
   @view-transition { navigation: none; }
