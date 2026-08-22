@@ -135,7 +135,7 @@ export function formGlyph(seed: string, used = new Set<string>()): string {
 
 function turnstile(config: AppConfig): string {
   return config.turnstileSiteKey
-    ? `<div class="cf-turnstile" data-sitekey="${escapeHtml(config.turnstileSiteKey)}"></div>`
+    ? `<div class="cf-turnstile" data-sitekey="${escapeHtml(config.turnstileSiteKey)}" data-appearance="interaction-only"></div>`
     : "";
 }
 
