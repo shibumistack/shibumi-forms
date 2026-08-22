@@ -301,7 +301,7 @@ export function accountView(config: AppConfig, email: string, csrf: string, sess
     <div class="admin-layout">
       <section class="form-library" aria-labelledby="forms-heading">
         <div class="section-heading compact-heading"><div><p class="step">Collection</p><div class="heading-row"><h2 id="forms-heading">Form endpoints</h2><span class="count-badge">${forms.length}</span></div></div></div>
-        <div class="forms-grid">${formCards || '<div class="empty-state"><span class="empty-mark" aria-hidden="true"><i class="icon icon-plus"></i></span><h2>No forms yet</h2><p>Create your first endpoint.</p></div>'}</div>
+        <div class="forms-grid">${formCards || '<a class="empty-state" href="#new-page-url"><span class="empty-mark" aria-hidden="true"><i class="icon icon-plus"></i></span><h2>No forms yet</h2><p>Create your first endpoint below.</p></a>'}</div>
         <aside class="create-card" aria-labelledby="create-heading">
           <div class="create-copy"><span class="create-mark" aria-hidden="true"><i class="icon icon-plus"></i></span><div><p class="step">New endpoint</p><h2 id="create-heading">Connect another page</h2></div></div>
           <p class="create-guidance"><strong>What happens next</strong><span>You get an endpoint, paste-ready HTML, and a prompt for your coding agent.</span></p>
