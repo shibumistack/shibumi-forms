@@ -26,4 +26,5 @@ Run `bun run typecheck && bun test && bun audit` after changes.
 - SQLite CHECK constraints can't be altered; migration 004 pattern = rebuild table + `INSERT SELECT *` (column order must match 001 + 002 ALTERs).
 - `public/assets/shibumi.css` is vendored from `../shibumistack.dev/public/shibumi.css`. Never hand-edit it; change upstream, then run `scripts/sync-shibumi-css.sh`. Forms-specific rules live in `styles.css`, loaded after it. Typescale is 12/14/16/18/21/25 in rem, never below 12px, never off-scale values; body sans, headings serif, mono leads with `ui-monospace`.
 - Single `theme-color` meta (no media queries); `theme.js` `applyTheme()` rewrites its content on toggle. Adding a second meta breaks that.
+- Shared shibumi.css must not use bare element selectors (`header`, `footer`): this app nests `<header>` inside cards/sections. Bare `header` once pinned them all as fixed blurred bars that also blocked clicks. Scope upstream to `.shell > header` or a class.
 
