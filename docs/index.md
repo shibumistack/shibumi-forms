@@ -17,4 +17,4 @@ Point a plain HTML form at one URL and every submission lands in a private dashb
 - [Limits](/docs/limits) documents hosted quotas and rate limits.
 - [Security and data handling](/docs/security) explains what is stored, hashed, logged, and deletable.
 
-Source and issues: [github.com/bitbonsai/shibumi-forms](https://github.com/bitbonsai/shibumi-forms).
+Source and issues: [github.com/shibumistack/shibumi-forms](https://github.com/shibumistack/shibumi-forms).

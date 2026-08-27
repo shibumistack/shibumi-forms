@@ -5,7 +5,7 @@ The compose file binds to `127.0.0.1:9001`; put your TLS reverse proxy in front.
 ## Quick start
 
 ```sh
-git clone https://github.com/bitbonsai/shibumi-forms.git
+git clone https://github.com/shibumistack/shibumi-forms.git
 cd shibumi-forms
 cp .env.example .env.production   # fill in every value
 docker compose up --build -d      # or podman compose

@@ -6,7 +6,7 @@
   },
   "domain": "forms.shibumistack.dev",
   "appId": "forms-shibumistack-dev",
-  "repository": "github:bitbonsai/shibumi-forms",
+  "repository": "github:shibumistack/shibumi-forms",
   "branch": "main",
   "webhookUrl": "https://forms.shibumistack.dev/hooks/github/forms-shibumistack-dev",
   "service": "app",

@@ -12,7 +12,7 @@ Plain HTML posts work without any client JavaScript, so your page stays exactly 
 - **One database**: a single SQLite database you can back up, move, or delete (when self-hosting; hosted data stays exportable as CSV and deletable at any time).
 - **Plain HTML**: a form tag and an action URL. JavaScript optional.
 
-The core is open source under the MIT license. Use it hosted for free, or run your own copy: <https://github.com/bitbonsai/shibumi-forms>.
+The core is open source under the MIT license. Use it hosted for free, or run your own copy: <https://github.com/shibumistack/shibumi-forms>.
 
 The hosted service runs on donations ([Ko-fi](https://ko-fi.com/bitbonsai), [GitHub Sponsors](https://github.com/sponsors/bitbonsai), [Liberapay](https://liberapay.com/bitbonsai/)). If an endpoint attracts abuse or unusual load, we may pause it while we work out a fix. Report abuse to <info@shibumistack.dev>.
 

@@ -18,6 +18,6 @@
 
 ## Links
 
-- [Source](https://github.com/bitbonsai/shibumi-forms)
+- [Source](https://github.com/shibumistack/shibumi-forms)
 - [Shibumi Stack](https://shibumistack.dev)
 - [shibumi-server](https://server.shibumistack.dev)
