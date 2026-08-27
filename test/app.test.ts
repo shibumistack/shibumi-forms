@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { resolve } from "node:path";
 import { createApp } from "../src/app";
 import { loadConfig } from "../src/config";
 import { migrate, openDatabase, type AppDatabase } from "../src/database";
+import { layout } from "../src/views";
 
 const config = loadConfig({
   NODE_ENV: "test",
@@ -25,6 +27,16 @@ function setup() {
 }
 
 describe("service routes", () => {
+  test("renders a scoped mobile navigation", async () => {
+    const page = layout(config, "Example", "<p>Example</p>");
+    const styles = await Bun.file(resolve(import.meta.dir, "../public/assets/styles.css")).text();
+
+    expect(page).toContain('class="menu-toggle" type="button" data-menu-toggle aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav"');
+    expect(page).toContain('<nav id="primary-nav" aria-label="Primary">');
+    expect(styles).toMatch(/#primary-nav \{\s+display: none;\s+position: fixed;/);
+    expect(styles).not.toMatch(/^\s*nav \{\s+display: none;\s+position: fixed;/m);
+  });
+
   test("reports liveness with security headers", async () => {
     const response = await setup().request("/healthz");
     expect(response.status).toBe(200);

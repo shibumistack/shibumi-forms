@@ -22,6 +22,9 @@ button, input { font: inherit; }
 .theme-toggle { flex: none; margin: 0; line-height: 0; }
 .theme-toggle:hover { border: 0; background: transparent; }
 .theme-toggle svg { stroke-linecap: round; stroke-linejoin: round; }
+.menu-toggle { display: none; appearance: none; align-items: center; justify-content: center; width: 2rem; height: 2rem; margin: 0; padding: 0; border: 0; background: transparent; color: var(--muted); }
+.menu-toggle:hover { border: 0; background: transparent; color: var(--text); }
+.menu-toggle svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 2; }
 main { min-height: calc(100svh - 12rem); }
 .nav-icon { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; color: var(--muted); border-bottom: 0 !important; }
 .nav-icon:hover { color: var(--text); }
@@ -291,8 +294,34 @@ dialog > form, dialog > .fine-print { margin: 1.5rem 2rem; }
   .footer-meta { flex-wrap: wrap; }
 }
 @media (max-width: 520px) {
+  .site-header { left: 1rem; width: calc(100% - 2rem); transform: none; }
+  .site-header .mark, .menu-toggle { position: relative; z-index: 1; }
   .mark-tld { display: none; }
-  .site-header nav > a:first-child { display: none; }
+  .menu-toggle { display: inline-flex; margin-left: auto; }
+  #primary-nav {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100vw;
+    min-height: 100dvh;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: .35rem;
+    padding: 5rem 1.5rem 2rem;
+    background: light-dark(rgb(247 243 232 / 96%), rgb(30 21 16 / 96%));
+    backdrop-filter: blur(1.125rem);
+    -webkit-backdrop-filter: blur(1.125rem);
+  }
+  .site-header.menu-open #primary-nav { display: flex; }
+  #primary-nav > a:not(.nav-icon), #primary-nav > .stack-menu > summary { padding: .45rem 0; font-size: 1.35rem; font-weight: 500; }
+  #primary-nav > .stack-menu { text-align: center; }
+  #primary-nav .stack-popover { position: static; width: min(17rem, calc(100vw - 3rem)); margin: .35rem auto .6rem; border: 1px solid var(--line); box-shadow: none; text-align: left; }
+  #primary-nav .stack-popover a { font-size: var(--fs-sm); }
+  #primary-nav .nav-icon { margin-top: .8rem; }
+  #primary-nav .theme-toggle { margin-top: .35rem; }
+  body:has(.site-header.menu-open) { overflow: hidden; }
   .panel { padding: 1.35rem; border-radius: 1rem; }
   .forms-grid { grid-template-columns: 1fr; }
   .account-chip { max-width: 100%; }
