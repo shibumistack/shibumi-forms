@@ -162,6 +162,8 @@ export function registerAuthRoutes(app: App, config: AppConfig, database: AppDat
   app.get("/", async (context) => context.html(registrationView(config, { signedIn: await hasSession(context) })));
   app.get("/login", async (context) => context.html(loginView(config, { signedIn: await hasSession(context) })));
   app.get("/about", async (context) => context.html(aboutView(config, await hasSession(context))));
+  app.get("/terms", async (context) => context.html(renderDocsPage(config, "terms", await hasSession(context))!));
+  app.get("/privacy", async (context) => context.html(renderDocsPage(config, "privacy", await hasSession(context))!));
   app.get("/docs", async (context) => context.html(renderDocsPage(config, "", await hasSession(context))!));
   app.get("/docs/:page", async (context) => {
     const param = context.req.param("page");

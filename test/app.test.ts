@@ -61,6 +61,30 @@ describe("service routes", () => {
     expect(response.status).toBe(413);
   });
 
+  test("serves hosted storage and policy pages", async () => {
+    const app = setup();
+    const pages = [
+      ["/docs/data-storage", "fsn1-dc14"],
+      ["/terms", "Use at your own risk"],
+      ["/privacy", "Privacy policy"],
+    ] as const;
+
+    for (const [path, expected] of pages) {
+      const response = await app.request(path);
+      expect(response.status).toBe(200);
+      const html = await response.text();
+      expect(html).toContain(expected);
+      if (path === "/terms" || path === "/privacy") {
+        expect(html).toContain(`href="${path}" aria-current="page"`);
+      }
+    }
+
+    const markdown = await app.request("/docs/data-storage.md");
+    expect(markdown.status).toBe(200);
+    expect(markdown.headers.get("content-type")).toContain("text/markdown");
+    expect(await markdown.text()).toContain("# Data storage");
+  });
+
   test("returns inert JSON for unknown routes", async () => {
     const response = await setup().request("/missing");
     expect(response.status).toBe(404);

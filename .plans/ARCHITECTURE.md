@@ -43,7 +43,7 @@ static site                    owner browser
               |    +----------------- auth and security
               +---------------------- SQLite /data
                                              |
-                                             +-- encrypted off-host backups
+                                             +-- daily backup copies on same volume
 ```
 
 Application listens on `0.0.0.0:${PORT}`. Production TLS terminates at reverse proxy. Forwarded client data is trusted only from configured proxy addresses.
@@ -133,7 +133,7 @@ Tracked migrations create:
 - `forms`: owner, public ID, page URL, exact origin, success URL, active state
 - `submissions`: form, JSON payload, optional owner note, creation time
 
-Applied migrations: `001_initial`, `002_auth_metadata` (magic-link email, session device label), `003_submission_notes`.
+Applied migrations: `001_initial`, `002_auth_metadata` (magic-link email, session device label), `003_submission_notes`, `004_delete_purpose`.
 
 Key index:
 
@@ -205,9 +205,9 @@ bun run admin:stats
 bun ship          # vendored self-updating deploy script (excluded from tsconfig)
 ```
 
-Backups use SQLite online backup API or safe checkpoint/copy flow, leave host encrypted, follow configured retention, and receive quarterly restore tests. Restore into blank volume is release requirement.
+Backups use SQLite `VACUUM INTO`, mode `0600`, and configured retention. Hosted production's daily `forms-backup.timer` runs `bun run backup -- /data/backups` on the same persistent volume as the live database. A separate encrypted off-host copy is still pending. Restore into a blank volume remains the release proof.
 
-Compose binds service to loopback, mounts named volume at `/data`, runs health check, and restarts on failure. CI runs tests, typecheck, dependency audit, and container build.
+Compose binds service to loopback, mounts the named volume at `/data`, runs a health check, and restarts on failure. Hosted production uses a Hetzner Cloud persistent volume in Falkenstein, Germany, data center `fsn1-dc14`, region `eu-central`. Deploy and rollback preserve that volume. CI runs tests, typecheck, dependency audit, and container build.
 
 ## Required proof
 
@@ -239,12 +239,9 @@ Deployment proof covers empty-volume startup, repeat migration, restart persiste
 2. **Privacy-safe fingerprint:** HMAC-SHA256 keyed by `SESSION_SECRET` over `formId:source:UTC-date`; source is forwarded client IP when trusted proxy is loopback, else peer address or user agent. Day component rotates keys daily; no raw IP is stored.
 3. **CSV header discovery:** two-pass prepared-statement iteration: first pass collects header union, second streams rows through `ReadableStream`. No full payload set in memory.
 
-## Unknowns
+## Open operations work
 
-Resolve before affected phase starts:
-
-1. **Hosted topology:** persistent-volume path, proxy trust configuration, deployment health gate, rollback rules, and backup destination.
-2. **Backup mechanism:** Bun SQLite online backup support versus explicit WAL checkpoint and copy procedure.
-3. **Policy configuration:** Terms version, policy URLs, hosting location, backup retention, subprocessors, and abuse contact.
-4. **Turnstile scope:** account-entry only for MVP (configured via `TURNSTILE_SITE_KEY`; unset in production today); per-form challenge deferred.
-5. **Migration compatibility:** rollback policy once schema changes stop being backward compatible.
+1. Add an encrypted off-host backup. Daily hosted backups currently share the live Hetzner volume.
+2. Keep policy pages aligned with hosting location, subprocessors, backup retention, and deletion behavior.
+3. Turnstile protects account-entry routes in production. Per-form challenges remain deferred.
+4. Define rollback policy before a schema migration stops being backward compatible.

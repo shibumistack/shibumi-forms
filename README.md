@@ -54,7 +54,7 @@ bun run restore -- ./backups/<backup.sqlite>
 bun run admin:stats
 ```
 
-Backups use SQLite `VACUUM INTO`, mode `0600`, configured retention, and operator-managed off-host encryption.
+Backups use SQLite `VACUUM INTO`, mode `0600`, and configured retention. Copy them to separate encrypted storage if you need protection from loss of the live volume.
 
 Health endpoints:
 
@@ -69,7 +69,7 @@ Set every value in `.env.production`, including HTTPS public and policy URLs, th
 docker compose up --build -d
 ```
 
-Service binds to `127.0.0.1:9001` by default. Put TLS reverse proxy in front. SQLite persists in `forms-data` volume.
+Service binds to `127.0.0.1:9001` by default. Put TLS reverse proxy in front. SQLite persists in the `forms-data` volume. Hosted storage location and retention are documented in [Data storage](docs/data-storage.md).
 
 ## Configuration
 

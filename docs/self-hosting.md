@@ -11,14 +11,20 @@ cp .env.example .env.production   # fill in every value
 docker compose up --build -d      # or podman compose
 ```
 
-Startup validates the whole configuration and names the missing field, so a bad deploy fails fast instead of half-working.
+Startup validates the whole configuration and names the missing field, so a bad deploy stops before accepting traffic.
+
+## Where data lives
+
+The supplied Compose setup writes the SQLite database to `/data/shibumi-forms.sqlite` inside the `forms-data` named volume. Container replacement leaves that volume in place. Removing the volume deletes the live database.
+
+Set `DATABASE_PATH` to another mounted path if you manage storage yourself. Keep the database and its WAL files on local persistent storage, not an ephemeral container layer or network filesystem.
 
 ## Environment variables
 
 | Variable | Purpose |
 | --- | --- |
 | `PUBLIC_URL` | HTTPS origin the app is served from |
-| `DATABASE_PATH` | SQLite file location (volume-mounted at `/data`) |
+| `DATABASE_PATH` | SQLite file path, `/data/shibumi-forms.sqlite` in the supplied container |
 | `SESSION_SECRET` | 32+ bytes, generate with `openssl rand -base64 48` |
 | `EMAIL_PROVIDER` | `resend` in production, `discard` for development |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Resend delivers the sign-in links |

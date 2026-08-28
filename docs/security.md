@@ -1,6 +1,6 @@
 # Security and data handling
 
-Shibumi Forms stores as little as it can and keeps what it stores inert. Each account is walled off from the others at the query level.
+Shibumi Forms stores form values as inert text and keeps accounts separate at the query level. [Data storage](/docs/data-storage) describes hosted records, their location, operator access, retention, and backup behavior.
 
 ## Authentication
 
@@ -23,7 +23,7 @@ Logs contain request IDs, route classes, status codes, and durations. They never
 
 ## Deletion
 
-You can delete individual submissions, whole forms, or your account at any time. Deleted records may persist in encrypted backups for up to 30 days before expiring.
+You can delete individual submissions, whole forms, or your account at any time. Deletion removes records from the live database. Deleted records may remain in daily backup copies on the hosted persistent volume for up to 30 days.
 
 ## Reporting
 

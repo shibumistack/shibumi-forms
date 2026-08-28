@@ -12,4 +12,6 @@ Project is pre-alpha. Only latest commit receives security fixes until first tag
 
 ## Operator responsibilities
 
-Use HTTPS, unique 32-byte-or-longer session secret, restricted filesystem permissions, encrypted off-host backups, current dependencies, and trusted loopback reverse proxy. Never collect passwords, payment card details, health information, government identifiers, or other highly sensitive data.
+Self-hosted operators should use HTTPS, a unique session secret of at least 32 bytes, restricted filesystem permissions, current dependencies, a trusted loopback reverse proxy, and encrypted off-host backups.
+
+Keep passwords, payment card details, health information, government identifiers, and other highly sensitive data out of forms. [Data storage](docs/data-storage.md) documents hosted storage and backup limits.

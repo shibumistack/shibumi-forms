@@ -161,7 +161,7 @@ export function registrationView(config: AppConfig, input: { email?: string; pag
         <input id="page_url" name="page_url" type="url" inputmode="url" required autocomplete="url" placeholder="https://your-site.com/contact" value="${escapeHtml(input.pageUrl || "")}">
         <label for="email">Account email</label>
         <input id="email" name="email" type="email" inputmode="email" required autocomplete="email" placeholder="you@example.com" value="${escapeHtml(input.email || "")}">
-        <label class="check"><input name="accepted_terms" type="checkbox" value="yes" required><span>I agree to the <a href="${escapeHtml(config.termsUrl.href)}">Terms</a>.</span></label>
+        <label class="check"><input name="accepted_terms" type="checkbox" value="yes" required><span>I agree to the <a href="${escapeHtml(config.termsUrl.href)}">Terms</a> and understand that the hosted service has no uptime or data-preservation guarantee.</span></label>
         ${turnstile(config)}
         <button type="submit">Email my sign-in link <i class="icon icon-logo" aria-hidden="true"></i></button>
       </form>
@@ -178,12 +178,12 @@ export function aboutView(config: AppConfig, signedIn = false): string {
     <p class="eyebrow">About</p>
     <h1>Why this exists</h1>
     <p class="about-lede">Static sites are easy to publish but hard to make interactive.</p>
-    <p>The moment you want a contact form, a waitlist, or an RSVP, you're pushed toward a hosted form builder, a heavier stack, paid tiers with artificial limits, or handing your visitors' data to who knows where.</p>
-    <p><span class="accent-text">Shibumi Forms is the small alternative.</span> Point a plain HTML form at one URL and every submission lands in a private dashboard where you can read, export, add notes to, and delete it.</p>
-    <p>Plain HTML posts work without any client JavaScript, so your page stays exactly as fast and simple as it was.</p>
+    <p>A contact form usually means adding a hosted form builder or running an application server beside your site.</p>
+    <p><span class="accent-text">Shibumi Forms keeps that job small.</span> Point a plain HTML form at one URL. Each submission appears in a private dashboard where you can read it, add a note, export it, or delete it.</p>
+    <p>Plain HTML posts work without client JavaScript.</p>
     <ul class="about-facts">
-      <li><strong>One container</strong><span>Self-host it, or use the hosted version, <b>forever free</b>*.</span></li>
-      <li><strong>One database</strong><span>A single SQLite database you can back up, move, or delete.**</span></li>
+      <li><strong>One container</strong><span>Self-host it, or use the <b>free</b> hosted version.</span></li>
+      <li><strong>One database</strong><span>Control one SQLite file when self-hosting. Hosted data lives in Falkenstein, Germany.</span></li>
       <li><strong>Plain HTML</strong><span>A form tag and an action URL. JavaScript optional.</span></li>
     </ul>
     <p>The core is open source under the MIT license. Use it hosted here <span class="accent-text">for free</span>, or run your own copy: <a href="https://github.com/shibumistack/shibumi-forms">github.com/shibumistack/shibumi-forms</a>.</p>
@@ -192,7 +192,7 @@ export function aboutView(config: AppConfig, signedIn = false): string {
       <p>Understated beauty through restraint. Shibumi Forms is part of <a href="https://shibumistack.dev">Shibumi Stack</a>, tools built on the idea that most software gets better by getting smaller.</p>
     </aside>
     <p class="about-cta">${cta}</p>
-    <p class="fine-print about-footnote">* The hosted service is free to use and runs on donations. If an endpoint attracts abuse or unusual load, we may pause it while we work out a fix. Report abuse to <a href="mailto:info@shibumistack.dev">info@shibumistack.dev</a>.</p>
+    <p class="fine-print about-footnote">The hosted service is free to use and funded by donations. It has no uptime or data-preservation guarantee. If an endpoint attracts abuse or unusual load, we may pause it while we work out a fix. Report abuse to <a href="mailto:info@shibumistack.dev">info@shibumistack.dev</a>.</p>
     <details class="donate">
       <summary><span>Donations to keep the service free are always welcome</span><i class="icon icon-hand-heart" aria-hidden="true"></i></summary>
       <div class="donate-links">
@@ -201,7 +201,7 @@ export function aboutView(config: AppConfig, signedIn = false): string {
         <a class="ghost-link" href="https://liberapay.com/bitbonsai/">Liberapay</a>
       </div>
     </details>
-    <p class="fine-print about-footnote">** When self-hosting. On the hosted service your data stays exportable as CSV and deletable at any time.</p>
+    <p class="fine-print about-footnote">Hosted accounts share one SQLite database, separated by ownership checks. Read <a href="/docs/data-storage">where and how hosted data is stored</a>.</p>
   </section>`, false, signedIn);
 }
 
@@ -252,7 +252,7 @@ export function confirmView(config: AppConfig, token: string, hostname?: string,
   </div></section>`);
   }
   const terms = creating
-    ? `<label class="check"><input name="accepted_terms" type="checkbox" value="yes" required><span>I agree to the <a href="${escapeHtml(config.termsUrl.href)}">Terms</a> and accept responsibility for submission data.</span></label>`
+    ? `<label class="check"><input name="accepted_terms" type="checkbox" value="yes" required><span>I agree to the <a href="${escapeHtml(config.termsUrl.href)}">Terms</a>, accept responsibility for submission data, and understand that the hosted service has no uptime or data-preservation guarantee.</span></label>`
     : "";
   const finePrint = creating
     ? `<p class="fine-print">Do not collect passwords, card details, health information, government identifiers, or other highly sensitive data.</p>`
@@ -318,7 +318,7 @@ export function accountView(config: AppConfig, email: string, csrf: string, sess
           <div class="delete-body">
             <p>Permanently deletes all forms, submissions, and sessions for this account. We email you a confirmation link; deletion happens when you click it.</p>
             <div class="confirm-email"><span>Your account email</span><code id="delete-email">${escapeHtml(email)}</code><button class="icon-button" type="button" data-copy-target="delete-email" aria-label="Copy email"><i class="icon icon-copy"></i></button></div>
-            <form action="/admin/account/delete" method="post"><input type="hidden" name="csrf" value="${escapeHtml(csrf)}"><label for="account-confirmation">Type your email to confirm</label><input id="account-confirmation" name="confirmation" autocomplete="off" placeholder="${escapeHtml(email)}" required><p class="fine-print">Deleted records may remain in encrypted backups for up to ${config.backupRetentionDays} days.</p><button class="danger" type="submit">Email deletion link</button></form>
+            <form action="/admin/account/delete" method="post"><input type="hidden" name="csrf" value="${escapeHtml(csrf)}"><label for="account-confirmation">Type your email to confirm</label><input id="account-confirmation" name="confirmation" autocomplete="off" placeholder="${escapeHtml(email)}" required><p class="fine-print">Deleted records may remain in daily backup files for up to ${config.backupRetentionDays} days.</p><button class="danger" type="submit">Email deletion link</button></form>
           </div></details></article>
       </div>
     </section>

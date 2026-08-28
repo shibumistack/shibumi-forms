@@ -3,16 +3,19 @@ import { join } from "node:path";
 import type { AppConfig } from "./config";
 import { layout } from "./views";
 
-type DocsPage = { path: string; title: string; description: string; section: string; source: string };
+type DocsPage = { path: string; title: string; description: string; section: string; source: string; href?: string };
 
 const PAGES: DocsPage[] = [
   { path: "", title: "Forms docs", description: "How to add a form to your page, post from JavaScript, and host the service yourself.", section: "Start", source: "index.md" },
   { path: "connect-form", title: "Connect your form", description: "Register a page, copy the endpoint, paste the snippet.", section: "Start", source: "connect-form.md" },
   { path: "json-api", title: "JSON API", description: "Post JSON from your registered origin and read the response codes.", section: "Start", source: "json-api.md" },
+  { path: "data-storage", title: "Data storage", description: "Where hosted submissions live, what is stored, and how long deletion takes.", section: "Start", source: "data-storage.md" },
   { path: "self-hosting", title: "Self-hosting", description: "One container, one SQLite file, and every environment variable.", section: "Operate", source: "self-hosting.md" },
   { path: "backup-restore", title: "Backup and restore", description: "Two commands and one SQLite file.", section: "Operate", source: "backup-restore.md" },
   { path: "limits", title: "Limits", description: "Hosted quotas, rate limits, and per-request bounds.", section: "Reference", source: "limits.md" },
-  { path: "security", title: "Security and data handling", description: "What is stored, hashed, logged, and deletable.", section: "Reference", source: "security.md" },
+  { path: "security", title: "Security and data handling", description: "How authentication, query isolation, logging, and deletion work.", section: "Reference", source: "security.md" },
+  { path: "terms", title: "Terms of service", description: "Rules for using the free hosted service.", section: "Policies", source: "terms.md", href: "/terms" },
+  { path: "privacy", title: "Privacy policy", description: "What the hosted service processes, where it lives, and who receives it.", section: "Policies", source: "privacy.md", href: "/privacy" },
 ];
 
 const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -73,18 +76,21 @@ function renderMarkdown(markdown: string): string {
     .replace(/<table>([\s\S]*?)<\/table>/g, '<div class="docs-table-wrap"><table>$1</table></div>');
 }
 
+function pageHref(page: DocsPage): string {
+  return page.href ?? (page.path ? `/docs/${page.path}` : "/docs");
+}
+
 function sidebar(activePath: string): string {
   return [...new Set(PAGES.map(({ section }) => section))].map((section) => {
     const links = PAGES.filter((page) => page.section === section).map((page) => {
-      const href = page.path ? `/docs/${page.path}` : "/docs";
-      return `<a href="${href}"${page.path === activePath ? ' aria-current="page"' : ""}>${escape(page.title)}</a>`;
+      return `<a href="${pageHref(page)}"${page.path === activePath ? ' aria-current="page"' : ""}>${escape(page.title)}</a>`;
     }).join("");
     return `<div class="docs-nav-group"><h2>${escape(section)}</h2>${links}</div>`;
   }).join("");
 }
 
 function pager(index: number): string {
-  const link = (page: DocsPage, direction: "prev" | "next") => `<a class="docs-pager-${direction}" href="${page.path ? `/docs/${page.path}` : "/docs"}"><span>${direction === "prev" ? "Previous" : "Next"}</span><strong>${escape(page.title)}</strong></a>`;
+  const link = (page: DocsPage, direction: "prev" | "next") => `<a class="docs-pager-${direction}" href="${pageHref(page)}"><span>${direction === "prev" ? "Previous" : "Next"}</span><strong>${escape(page.title)}</strong></a>`;
   return `${index ? link(PAGES[index - 1]!, "prev") : ""}${index < PAGES.length - 1 ? link(PAGES[index + 1]!, "next") : ""}`;
 }
 
