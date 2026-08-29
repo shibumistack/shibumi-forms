@@ -14,10 +14,10 @@ COPY src ./src
 RUN mkdir -p /data && chown bun:bun /data
 
 ENV NODE_ENV=production \
-    PORT=3000 \
+    PORT=9001 \
     DATABASE_PATH=/data/shibumi-forms.sqlite
 
 USER bun
-EXPOSE 3000
+EXPOSE 9001
 
 CMD ["bun", "run", "src/index.ts"]

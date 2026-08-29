@@ -4,10 +4,10 @@ services:
     restart: always
     read_only: true
     ports:
-      - "127.0.0.1:${SHIBUMI_PORT:-9001}:3000"
+      - "127.0.0.1:${SHIBUMI_PORT:-9001}:9001"
     environment:
       NODE_ENV: production
-      PORT: 3000
+      PORT: 9001
       DATABASE_PATH: /data/shibumi-forms.sqlite
     env_file:
       - path: .env
@@ -21,7 +21,7 @@ services:
     security_opt:
       - no-new-privileges:true
     healthcheck:
-      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:3000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:9001/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
       timeout: 5s
       retries: 3

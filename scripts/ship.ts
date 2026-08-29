@@ -427,8 +427,8 @@ RUN bun install --frozen-lockfile
 
 COPY . .
 ${hasBuildScript ? "RUN bun run build\n\n" : ""}ENV HOST=0.0.0.0
-ENV PORT=3000
-EXPOSE 3000
+ENV PORT=9001
+EXPOSE 9001
 
 CMD ["bun", "run", "start"]
 `,
@@ -436,14 +436,14 @@ CMD ["bun", "run", "start"]
   app:
     build: .
     ports:
-      - "127.0.0.1:\${SHIBUMI_PORT:-9001}:3000"
+      - "127.0.0.1:\${SHIBUMI_PORT:-9001}:9001"
     environment:
       HOST: 0.0.0.0
-      PORT: "3000"
+      PORT: "9001"
     init: true
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:9001/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
       timeout: 5s
       retries: 3

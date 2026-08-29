@@ -35,7 +35,7 @@ Set `DATABASE_PATH` to another mounted path if you manage storage yourself. Keep
 | `MAX_EMAILS_PER_DAY` | Global daily sign-in email budget, default 80 |
 | `TRUSTED_PROXY` | `loopback` (default) trusts `X-Forwarded-For` from a local proxy; `none` never does |
 | `BACKUP_RETENTION_DAYS` | Backup retention, default 30 |
-| `PORT` | Listen port inside the container, default 3000 |
+| `PORT` | Listen port, default 9001 (above 9000). Production is set explicitly via `compose.yaml`/`Dockerfile`; host access is above 9000 through `${SHIBUMI_PORT}` |
 
 ## The container
 

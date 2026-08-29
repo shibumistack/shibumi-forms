@@ -115,7 +115,7 @@ export function loadConfig(env: Environment = Bun.env): AppConfig {
 
   return {
     environment: environment as AppConfig["environment"],
-    port: integer(env, "PORT", 3000, 1, 65_535),
+    port: integer(env, "PORT", 9001, 1, 65_535),
     publicUrl,
     databasePath: required(env, "DATABASE_PATH"),
     sessionSecret,
