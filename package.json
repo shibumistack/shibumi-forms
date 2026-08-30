@@ -17,6 +17,7 @@
     "ship:setup": "bun scripts/ship.ts --setup",
     "ship:update": "bun scripts/ship.ts --update",
     "ship:logs": "bun scripts/ship.ts --logs",
+    "sync:ship": "bun scripts/sync-ship.ts",
     "dev:app": "bun --watch src/index.ts"
   },
   "dependencies": {

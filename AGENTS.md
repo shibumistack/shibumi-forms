@@ -12,6 +12,16 @@
 
 Run `bun run typecheck && bun test && bun audit` after changes.
 
+## Upstream releases (shibumistack.dev)
+
+shibumistack.dev is the canonical source for shared artifacts; when it publishes a new one, this repo owes a follow-up. The full flow lives in `create-shibumi/PUBLISHING.md` → "Ship client releases".
+
+| Published on shibumistack.dev | Follow-up here |
+|---|---|
+| Ship client (`/ship/latest.ts` → new `vN.ts`) | Bump `scripts/ship.lock.json` to the new URL + sha256, `bun run sync:ship`, review, commit. `test/ship-sync.test.ts` fails CI on drift. |
+| `public/shibumi.css` (design tokens) | Re-run `scripts/sync-shibumi-css.sh`, review, commit. Never hand-edit the vendored copy. |
+| create-shibumi CLI / shibumi-server releases | No action here; the site repo bumps its `createShibumiVersion` / `shibumiServerVersion` fields. |
+
 ## Gotchas
 
 - `Referrer-Policy: no-referrer` makes Chrome send `Origin: null` on same-origin form POSTs; breaks `sameOrigin()` CSRF check. Keep `same-origin` in security.ts.
