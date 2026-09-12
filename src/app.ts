@@ -6,13 +6,17 @@ import type { AppConfig } from "./config";
 import { checkDatabase, type AppDatabase } from "./database";
 import { createMailer, type Mailer } from "./email";
 import { security } from "./security";
-import { registerSubmissionRoutes } from "./submissions";
+import { registerSubmissionRoutes, submissionRequestLog } from "./submissions";
 
 export function createApp(config: AppConfig, database: AppDatabase, mailer: Mailer = createMailer(config)) {
   const app = new Hono<AuthEnv>();
 
   app.use("*", security(config));
-  app.use("*", bodyLimit({ maxSize: 64 * 1024, onError: (context) => context.json({ error: "Request body too large" }, 413) }));
+  app.use("/f/:publicId", submissionRequestLog(database));
+  app.use("*", bodyLimit({ maxSize: 64 * 1024, onError: (context) => {
+    context.set("requestOutcome", "body_too_large");
+    return context.json({ error: "Request body too large" }, 413);
+  } }));
   app.use("/assets/*", serveStatic({ root: "./public" }));
   app.use("/.well-known/*", serveStatic({ root: "./public" }));
   app.get("/llms.txt", serveStatic({ path: "./public/llms.txt" }));

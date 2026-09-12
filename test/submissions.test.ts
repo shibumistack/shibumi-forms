@@ -103,6 +103,42 @@ describe("public submission endpoint", () => {
     expect(count(database)).toBe(0);
   });
 
+  test("logs successful and failed requests to known form endpoints", async () => {
+    const { app, database } = setup();
+    const sent = [
+      await app.request("/f/public-1", {
+        method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "name=Ada",
+      }),
+      await app.request("/f/public-1", {
+        method: "POST", headers: { "content-type": "application/json", origin: "https://evil.example" }, body: '{"secret":"private-rejected-value"}',
+      }),
+      await app.request("/f/public-1", {
+        method: "POST", headers: { "content-type": "text/plain" }, body: "x".repeat(65 * 1024),
+      }),
+    ];
+    database.query("UPDATE forms SET active = 0 WHERE id = ?").run("form-1");
+    sent.push(await app.request("/f/public-1", { method: "GET" }));
+    await app.request("/f/missing", { method: "POST", body: "ignored" });
+
+    const requests = database.query<{ request_id: string; method: string; origin: string | null; status: number; outcome: string; duration_ms: number }, []>(
+      "SELECT request_id, method, origin, status, outcome, duration_ms FROM form_requests ORDER BY status",
+    ).all();
+    expect(requests.map(({ status }) => status)).toEqual([303, 403, 404, 413]);
+    expect(requests.find(({ status }) => status === 403)).toMatchObject({ origin: "https://evil.example", outcome: "origin_mismatch" });
+    expect(requests.every(({ duration_ms }) => duration_ms >= 0)).toBe(true);
+    expect(new Set(requests.map(({ request_id }) => request_id))).toEqual(new Set(sent.map((response) => response.headers.get("x-request-id")!)));
+
+    const token = await addSession(database, "user-1", 5);
+    const page = await app.request("/admin/forms/form-1", { headers: { cookie: `shibumi_forms_session=${token}` } });
+    const html = await page.text();
+    expect(html).toContain("Request log");
+    expect(html).toContain("413 Failed");
+    expect(html).toContain("Origin refused");
+    expect(html).toContain("Expected https://site.example; received https://evil.example.");
+    expect(html).toContain(requests[0]!.request_id);
+    expect(html).not.toContain("private-rejected-value");
+  });
+
   test("renders inert submission details and authorizes deletion", async () => {
     const { app, database } = setup();
     database.query("INSERT INTO submissions (id, form_id, payload_json, created_at) VALUES (?, ?, ?, ?)").run("submission-1", "form-1", JSON.stringify({ name: "Ada", attack: "<img src=x onerror=alert(1)>", formula: "=cmd" }), new Date().toISOString());

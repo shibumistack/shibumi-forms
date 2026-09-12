@@ -19,11 +19,13 @@ Shibumi Forms stores form values as inert text and keeps accounts separate at th
 
 ## Logging
 
-Logs contain request IDs, route classes, status codes, and durations. They never contain emails, submission payloads, tokens, cookies, or secrets.
+Application output logs contain request IDs, route classes, status codes, and durations. Per-form request history stores timestamp, request ID, HTTP method, normalized Origin domain when supplied, response status, safe outcome code, and duration for display to the form owner. It explains rejected and failed requests to known endpoints.
+
+Neither log contains email addresses, submission payloads, URL paths, IP addresses, user agents, tokens, cookies, or secrets. Every dashboard query for request history includes the authenticated account owner.
 
 ## Deletion
 
-You can delete individual submissions, whole forms, or your account at any time. Deletion removes records from the live database. Deleted records may remain in daily backup copies on the hosted persistent volume for up to 30 days.
+You can delete individual submissions, whole forms, or your account at any time. Deleting a submission leaves its payload-free request entry. Deleting its form or account removes that request history from the live database. Deleted records may remain in daily backup copies on the hosted persistent volume for up to 30 days.
 
 ## Reporting
 

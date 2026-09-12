@@ -3,6 +3,7 @@ import type { AppConfig } from "./config";
 
 export type AppVariables = {
   requestId: string;
+  requestOutcome?: string;
 };
 
 function routeClass(path: string): string {

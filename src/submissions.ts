@@ -1,4 +1,4 @@
-import type { Context, Hono } from "hono";
+import type { Context, Hono, MiddlewareHandler } from "hono";
 import { csrfToken, sameOrigin, validCsrf, type AuthEnv } from "./auth";
 import type { AppConfig } from "./config";
 import type { AppDatabase } from "./database";
@@ -6,6 +6,7 @@ import { formView } from "./views";
 
 const HONEYPOT = "website";
 const PAGE_SIZE = 12;
+const REQUEST_PAGE_SIZE = 20;
 const MAX_FIELDS = 64;
 const MAX_NAME = 100;
 const MAX_VALUE_BYTES = 10 * 1024;
@@ -95,7 +96,8 @@ async function parsePayload(context: Context<AuthEnv>): Promise<{ payload: Paylo
   return { payload, json: false };
 }
 
-function successful(context: Context<AuthEnv>, form: FormRow, json: boolean) {
+function successful(context: Context<AuthEnv>, form: FormRow, json: boolean, outcome = "accepted") {
+  context.set("requestOutcome", outcome);
   if (json) {
     context.header("Access-Control-Allow-Origin", form.allowed_origin);
     context.header("Vary", "Origin");
@@ -119,11 +121,52 @@ async function requestKeys(context: Context<AuthEnv>, config: AppConfig, formId:
   return { formKey: await sign(`${formId}:${source}:${day}`), sourceKey: await sign(`source:${source}:${day}`) };
 }
 
+export function submissionRequestLog(database: AppDatabase): MiddlewareHandler<AuthEnv> {
+  const findForm = database.query<{ id: string; active: number }, [string]>("SELECT id, active FROM forms WHERE public_id = ?");
+  const insert = database.query("INSERT INTO form_requests (id, form_id, request_id, method, origin, status, outcome, duration_ms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+  return async (context, next) => {
+    const publicId = context.req.param("publicId");
+    const form = publicId ? findForm.get(publicId) : null;
+    const createdAt = new Date().toISOString();
+    const startedAt = performance.now();
+    await next();
+    if (!form) return;
+    const method = context.req.method;
+    const status = context.res.status;
+    const outcome = context.get("requestOutcome")
+      ?? (!form.active ? "inactive" : status >= 500 ? "server_error" : method !== "POST" && method !== "OPTIONS" ? "method_not_allowed" : "refused");
+    const rawOrigin = context.req.header("origin");
+    let origin: string | null = null;
+    if (rawOrigin === "null") origin = "null";
+    else if (rawOrigin) {
+      try {
+        const parsed = new URL(rawOrigin);
+        origin = parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.origin : "invalid";
+      } catch {
+        origin = "invalid";
+      }
+    }
+    try {
+      insert.run(
+        crypto.randomUUID(), form.id, context.get("requestId"), method, origin, status, outcome,
+        Math.round((performance.now() - startedAt) * 10) / 10, createdAt,
+      );
+    } catch (error) {
+      console.error(JSON.stringify({ requestId: context.get("requestId"), event: "request_log_failed", error: error instanceof Error ? error.name : "Error" }));
+    }
+  };
+}
+
 export function registerSubmissionRoutes(app: Hono<AuthEnv>, config: AppConfig, database: AppDatabase): void {
   app.options("/f/:publicId", (context) => {
     const form = database.query<FormRow, [string]>("SELECT * FROM forms WHERE public_id = ? AND active = 1").get(context.req.param("publicId"));
     const origin = context.req.header("origin");
-    if (!form || origin !== form.allowed_origin) return context.body(null, 404);
+    if (!form) return context.body(null, 404);
+    if (origin !== form.allowed_origin) {
+      context.set("requestOutcome", "origin_mismatch");
+      return context.body(null, 404);
+    }
+    context.set("requestOutcome", "preflight");
     context.header("Access-Control-Allow-Origin", form.allowed_origin);
     context.header("Access-Control-Allow-Methods", "POST");
     context.header("Access-Control-Allow-Headers", "Content-Type");
@@ -136,9 +179,13 @@ export function registerSubmissionRoutes(app: Hono<AuthEnv>, config: AppConfig, 
     const form = database.query<FormRow, [string]>("SELECT * FROM forms WHERE public_id = ? AND active = 1").get(context.req.param("publicId"));
     if (!form) return context.json({ error: "Not found" }, 404);
     const origin = context.req.header("origin");
-    if (origin && origin !== form.allowed_origin) return context.json({ error: "Origin not allowed" }, 403);
+    if (origin && origin !== form.allowed_origin) {
+      context.set("requestOutcome", "origin_mismatch");
+      return context.json({ error: "Origin not allowed" }, 403);
+    }
     const keys = await requestKeys(context, config, form.id);
     if (!limiter.allows(keys.formKey, 60, 60_000) || !pivots.allows(keys.sourceKey, form.id, 20, 60_000)) {
+      context.set("requestOutcome", "rate_limited");
       console.log(JSON.stringify({ event: "rate_limited", route: "submission" }));
       return context.json({ error: "Too many requests" }, 429);
     }
@@ -148,20 +195,30 @@ export function registerSubmissionRoutes(app: Hono<AuthEnv>, config: AppConfig, 
       parsed = await parsePayload(context);
     } catch (error) {
       const status = error instanceof Error && error.message === "UNSUPPORTED_TYPE" ? 415 : 400;
+      context.set("requestOutcome", status === 415 ? "unsupported_type" : "invalid_data");
       return context.json({ error: status === 415 ? "Unsupported content type" : "Invalid form data" }, status);
     }
-    if (parsed.json && origin !== form.allowed_origin) return context.json({ error: "Origin required" }, 403);
-    if (Object.keys(parsed.payload).length > MAX_FIELDS) return context.json({ error: "Invalid form data" }, 400);
+    if (parsed.json && origin !== form.allowed_origin) {
+      context.set("requestOutcome", "origin_required");
+      return context.json({ error: "Origin required" }, 403);
+    }
+    if (Object.keys(parsed.payload).length > MAX_FIELDS) {
+      context.set("requestOutcome", "invalid_data");
+      return context.json({ error: "Invalid form data" }, 400);
+    }
 
     const honeypot = parsed.payload[HONEYPOT];
     delete parsed.payload[HONEYPOT];
     for (const name of Object.keys(parsed.payload)) if (name.startsWith("_shibumi_")) delete parsed.payload[name];
     if ((typeof honeypot === "string" && honeypot) || (Array.isArray(honeypot) && honeypot.some(Boolean))) {
-      return successful(context, form, parsed.json);
+      return successful(context, form, parsed.json, "spam");
     }
 
     const stored = database.query<{ count: number }, [string]>("SELECT count(*) AS count FROM submissions WHERE form_id = ?").get(form.id)!.count;
-    if (stored >= config.maxSubmissionsPerForm) return context.json({ error: "Too many requests" }, 429);
+    if (stored >= config.maxSubmissionsPerForm) {
+      context.set("requestOutcome", "form_full");
+      return context.json({ error: "Too many requests" }, 429);
+    }
 
     database.query("INSERT INTO submissions (id, form_id, payload_json, created_at) VALUES (?, ?, ?, ?)")
       .run(crypto.randomUUID(), form.id, JSON.stringify(parsed.payload), new Date().toISOString());
@@ -215,7 +272,10 @@ export function registerSubmissionRoutes(app: Hono<AuthEnv>, config: AppConfig, 
     if (!form) return context.json({ error: "Not found" }, 404);
     const totalPages = Math.max(1, Math.ceil(form.submission_count / PAGE_SIZE));
     const rawPage = context.req.query("page");
-    if (rawPage && !/^\d{1,6}$/.test(rawPage)) return context.json({ error: "Invalid page" }, 400);
+    const rawRequestPage = context.req.query("requests");
+    if ((rawPage && !/^\d{1,6}$/.test(rawPage)) || (rawRequestPage && !/^\d{1,6}$/.test(rawRequestPage))) {
+      return context.json({ error: "Invalid page" }, 400);
+    }
     const page = Math.min(totalPages, Math.max(1, Number(rawPage) || 1));
     const rows = database.query<{ id: string; payload_json: string; created_at: string; note: string | null }, [string, number, number]>(
       "SELECT id, payload_json, created_at, note FROM submissions WHERE form_id = ? ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",
@@ -226,9 +286,30 @@ export function registerSubmissionRoutes(app: Hono<AuthEnv>, config: AppConfig, 
       return { id: row.id, createdAt: row.created_at, payload, note: row.note };
     });
     const columns = [...new Set(submissions.flatMap(({ payload }) => Object.keys(payload)))].slice(0, 6);
+    const userId = context.get("user").id;
+    const requestCount = database.query<{ count: number }, [string, string]>(`
+      SELECT count(*) AS count FROM form_requests JOIN forms ON forms.id = form_requests.form_id
+      WHERE form_requests.form_id = ? AND forms.user_id = ?
+    `).get(form.id, userId)!.count;
+    const totalRequestPages = Math.max(1, Math.ceil(requestCount / REQUEST_PAGE_SIZE));
+    const requestPage = Math.min(totalRequestPages, Math.max(1, Number(rawRequestPage) || 1));
+    const requests = database.query<{ request_id: string; method: string; origin: string | null; status: number; outcome: string; duration_ms: number; created_at: string }, [string, string, number, number]>(`
+      SELECT request_id, method, origin, status, outcome, duration_ms, form_requests.created_at
+      FROM form_requests JOIN forms ON forms.id = form_requests.form_id
+      WHERE form_requests.form_id = ? AND forms.user_id = ?
+      ORDER BY form_requests.created_at DESC, form_requests.id DESC LIMIT ? OFFSET ?
+    `).all(form.id, userId, REQUEST_PAGE_SIZE, (requestPage - 1) * REQUEST_PAGE_SIZE).map((request) => ({
+      requestId: request.request_id,
+      method: request.method,
+      origin: request.origin,
+      status: request.status,
+      outcome: request.outcome,
+      durationMs: request.duration_ms,
+      createdAt: request.created_at,
+    }));
     const endpoint = new URL(`/f/${form.public_id}`, config.publicUrl).href;
     const csrf = await csrfToken(config, context.get("session").token);
-    return context.html(formView(config, form, endpoint, HONEYPOT, csrf, submissions, columns, page, totalPages));
+    return context.html(formView(config, form, endpoint, HONEYPOT, csrf, submissions, columns, requests, requestCount, page, totalPages, requestPage, totalRequestPages));
   });
 
   async function mutation(context: Context<AuthEnv>) {

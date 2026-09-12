@@ -216,6 +216,9 @@ describe("magic-link authentication", () => {
     const { app, mailer, database } = setup();
     const registerToken = await requestRegistration(app, mailer);
     const cookie = cookieFrom(await app.request("/auth/confirm", form({ token: registerToken })));
+    const publicId = database.query<{ public_id: string }, []>("SELECT public_id FROM forms").get()!.public_id;
+    await app.request(`/f/${publicId}`, { method: "GET" });
+    expect(database.query<{ count: number }, []>("SELECT count(*) AS count FROM form_requests").get()!.count).toBe(1);
 
     const admin = await app.request("/admin", { headers: { cookie } });
     const csrf = (await admin.text()).match(/name="csrf" value="([^"]+)"/)![1]!;
@@ -242,7 +245,7 @@ describe("magic-link authentication", () => {
     });
     expect(confirmed.status).toBe(303);
     expect(confirmed.headers.get("location")).toBe("/");
-    for (const table of ["users", "forms", "submissions", "sessions"]) {
+    for (const table of ["users", "forms", "submissions", "form_requests", "sessions"]) {
       expect(database.query<{ count: number }, []>(`SELECT count(*) AS count FROM ${table}`).get()!.count).toBe(0);
     }
   });

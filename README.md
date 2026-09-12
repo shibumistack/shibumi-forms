@@ -43,7 +43,7 @@ EMAIL_FROM=Shibumi Forms <forms@your-verified-domain.example>
 
 Resend sends both plain text and HTML with idempotency key per magic-link record. Disable click and open tracking for transactional domain.
 
-Public forms accept URL-encoded or multipart text fields and approved-origin JSON. Dashboard shows endpoint and integration snippet after sign-in.
+Public forms accept URL-encoded or multipart text fields and approved-origin JSON. Dashboard shows submissions, payload-free request history, endpoint, and integration snippet after sign-in.
 
 Operations:
 

@@ -11,7 +11,7 @@
 ## Docs
 
 - [Overview](/docs/index.md)
-- [Connect your form](/docs/connect-form.md): endpoint, snippet, honeypot, accepted content
+- [Connect your form](/docs/connect-form.md): endpoint, snippet, honeypot, accepted content, request history
 - [JSON API](/docs/json-api.md): fetch posts, CORS, response codes
 - [Data storage](/docs/data-storage.md): hosted location, records, access, retention, and deletion
 - [Self-hosting](/docs/self-hosting.md): container, compose, environment variables

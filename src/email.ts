@@ -24,7 +24,7 @@ export function renderMagicLinkEmail(input: MagicLinkEmail): { subject: string; 
   const heading = deleting ? "Delete your account"
     : creating ? "Create your account" : `Confirm your sign-in${context}`;
   const lead = deleting
-    ? "You asked to delete your Shibumi Forms account. Confirming removes your forms and submissions permanently."
+    ? "You asked to delete your Shibumi Forms account. Confirming removes your forms, submissions, and request history permanently."
     : creating
       ? "You tried to sign in, but this address has no Shibumi Forms account yet. Confirm to create one."
       : "One tap and you are back in your forms workspace.";

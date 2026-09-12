@@ -244,6 +244,17 @@ tbody tr:hover { background: var(--accent-soft); }
 .row-button { display: inline; width: auto; margin: 0; padding: 0; border: 0; background: transparent; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
 .row-button:hover { border: 0; background: transparent; color: var(--accent-hover); text-decoration: underline; text-underline-offset: .18em; }
 .note-flag { display: inline-block; width: .9rem; height: .9rem; margin-left: .5rem; background: var(--accent); mask: url("/assets/icons/sticky-note.svg") center / contain no-repeat; vertical-align: -.12em; }
+.request-section { border-top: 1px solid var(--line); }
+.request-caption { max-width: 42rem; margin: .65rem 0 0; color: var(--muted); font: var(--fs-sm)/1.5 var(--sans); }
+.request-status { display: inline-flex; padding: .3rem .55rem; border-radius: 999px; font: 700 var(--fs-xs) var(--mono); }
+.request-status.succeeded { background: var(--success-soft); color: var(--success-text); }
+.request-status.failed { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
+.request-detail { min-width: 18rem; white-space: normal; }
+.request-detail strong, .request-detail small { display: block; }
+.request-detail strong { font: 600 var(--fs-sm) var(--sans); }
+.request-detail small { margin-top: .2rem; color: var(--muted); font: var(--fs-xs)/1.4 var(--mono); }
+.request-duration, .request-id { color: var(--muted); font: var(--fs-sm) var(--mono); font-variant-numeric: tabular-nums; }
+.request-empty { margin: 0; padding: 2rem; border: 1px dashed var(--line); border-radius: .75rem; color: var(--muted); text-align: center; }
 .breadcrumb { margin: 0; }
 .ghost-link { display: inline-flex; align-items: center; padding: .45rem .85rem; border: 1px solid var(--line); border-radius: .375rem; color: var(--muted); font: 600 var(--fs-sm) var(--sans); text-decoration: none; transition: border-color 150ms, color 150ms, background-color 150ms; }
 .ghost-link:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-hover); }

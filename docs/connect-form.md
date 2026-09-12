@@ -32,4 +32,4 @@ The hidden `website` field is a spam trap: invisible to people, tempting to bots
 
 ## After submissions arrive
 
-The dashboard shows a paginated table with dynamic columns, full detail per submission, private notes, CSV export, and permanent deletion. You can disable an endpoint at any time without losing stored data.
+The dashboard shows submissions with full detail, private notes, CSV export, and permanent deletion. A separate request log shows every request to the known endpoint and explains failures such as a refused Origin domain, without payloads or visitor details. You can disable an endpoint at any time without losing stored data or request history.

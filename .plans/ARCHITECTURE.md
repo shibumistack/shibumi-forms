@@ -56,7 +56,7 @@ src/config.ts       environment parsing and startup validation
 src/database.ts     connection, pragmas, migrations, transactions
 src/security.ts     headers, route-class logging, request IDs
 src/auth.ts         magic links, sessions, account routes, form creation
-src/submissions.ts  public ingestion, rate limiting, listing, notes, CSV, form toggle/delete
+src/submissions.ts  public ingestion, request history, rate limiting, listing, notes, CSV, form toggle/delete
 src/email.ts        Mailer interface, magic-link email rendering, Resend/Discard transports
 src/views.ts        escaped server-rendered HTML
 src/app.ts          route composition, body limit, error boundary, health
@@ -101,7 +101,7 @@ Public ID reduces accidental discovery but is not treated as secret.
 
 ### Accept submission
 
-1. Resolve active form by public ID or return generic `404`.
+1. Resolve the public ID for privacy-safe request history, including inactive forms. Unknown IDs have no owner and are not persisted.
 2. Enforce 64 KiB body limit (Hono `bodyLimit`) before parsing.
 3. Accept URL-encoded, multipart without files, or JSON from approved CORS origin.
 4. Parse at most 64 named fields, names ≤ 100 chars, values ≤ 10 KiB, ≤ 20 repetitions per name.
@@ -110,6 +110,7 @@ Public ID reduces accidental discovery but is not treated as secret.
 7. Apply per-form and privacy-safe request limits.
 8. Store strings or arrays of strings as JSON in transaction.
 9. Return `303` to registered same-origin success URL for HTML or `202 { "ok": true }` for approved JSON client.
+10. Persist request ID, method, normalized Origin domain, safe outcome code, response status, duration, and timestamp for the form owner. This runs outside the body limit and route handler, so rejected and failed requests are included.
 
 Origin is abuse signal, not authentication. Request cannot choose redirect target.
 
@@ -132,8 +133,9 @@ Tracked migrations create:
 - `sessions`: user, hashed token, device label, fixed expiry, created and last-seen times
 - `forms`: owner, public ID, page URL, exact origin, success URL, active state
 - `submissions`: form, JSON payload, optional owner note, creation time
+- `form_requests`: form, request ID, method, normalized Origin domain, outcome code, response status, duration, creation time
 
-Applied migrations: `001_initial`, `002_auth_metadata` (magic-link email, session device label), `003_submission_notes`, `004_delete_purpose`.
+Applied migrations: `001_initial`, `002_auth_metadata` (magic-link email, session device label), `003_submission_notes`, `004_delete_purpose`, `005_form_requests`.
 
 Key index:
 
@@ -193,7 +195,7 @@ Routes:
 - `GET /healthz` confirms process liveness
 - `GET /readyz` runs bounded SQLite `SELECT 1`
 
-Structured logs contain request ID, route class, status, duration, and safe form ID when needed.
+Structured process logs contain request ID, route class, status, and duration. Per-form request history also persists method, normalized Origin domain, and safe outcome code in SQLite for the owner's dashboard.
 
 Operational commands:
 

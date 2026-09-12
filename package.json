@@ -21,7 +21,7 @@
     "dev:app": "bun --watch src/index.ts"
   },
   "dependencies": {
-    "hono": "4.13.3",
+    "hono": "4.13.5",
     "resend": "6.20.0"
   },
   "devDependencies": {

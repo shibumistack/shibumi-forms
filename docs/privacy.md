@@ -20,7 +20,9 @@ Magic-link records contain the account email, purpose, expiry, timestamps, and a
 
 Submission records contain the named fields sent by the form, submission time, and private notes added by the account owner. Shibumi Forms does not add the visitor's IP address or user agent to a submission record. A form can send either value as a named field.
 
-Application logs contain request IDs, route classes, status codes, and durations. They exclude email addresses, submission payloads, tokens, cookies, and secrets.
+Per-form request history contains timestamp, request ID, HTTP method, normalized Origin domain when supplied, response status, outcome, and duration. Account owners can read this history in their dashboard, including why requests to their known endpoints were rejected or failed. It contains no submission payload, URL path, IP address, user agent, email address, token, cookie, or secret.
+
+Application output logs contain request IDs, route classes, status codes, and durations. They exclude email addresses, submission payloads, tokens, cookies, and secrets.
 
 ## Why data is processed
 
@@ -50,11 +52,11 @@ The browser stores the light or dark theme choice locally. Cloudflare Turnstile 
 
 ## Retention and deletion
 
-Forms and submissions remain until the account owner deletes them. Account records remain until account deletion.
+Forms, submissions, and per-form request history remain until the account owner deletes their parent record. Deleting one submission does not delete its corresponding request entry. Account records remain until account deletion.
 
 Startup cleanup removes magic-link records more than 48 hours old and removes expired sessions. An expired link or session cannot authenticate while it awaits cleanup.
 
-Deleting a submission or form removes it from the live database. Account deletion removes the account, forms, submissions, and sessions. A magic-link delivery record can remain until startup cleanup.
+Deleting a submission removes its content from the live database while its payload-free request entry remains. Deleting a form removes its submissions and request history. Account deletion removes the account, forms, submissions, request history, and sessions. A magic-link delivery record can remain until startup cleanup.
 
 The daily `forms-backup.timer` stores database backup files under `/data/backups` on the same persistent volume as the live database. The operator retains them for up to 30 days. Deleted records may remain in those files until they expire. The operator has not verified a separate encrypted off-host backup.
 
