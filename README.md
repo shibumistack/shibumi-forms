@@ -1,6 +1,6 @@
 # Shibumi Forms
 
-Open-source form collection for static sites. One container, one SQLite database, passwordless administration.
+Open-source form collection for static sites. One container, one SQLite database, passwordless administration. Requires Bun 1.4+ and a TLS reverse proxy (such as Caddy) in production.
 
 > Pre-alpha. Core self-hosted flow exists: magic-link authentication, form ingestion, submission dashboard, CSV export, deletion, backup, and restore.
 

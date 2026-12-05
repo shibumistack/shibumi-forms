@@ -11,7 +11,7 @@
     "restore": "bun scripts/restore.ts",
     "admin:stats": "bun scripts/admin-stats.ts",
     "test": "bun test",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
     "audit": "bun audit",
     "ship": "bun scripts/ship.ts",
     "ship:setup": "bun scripts/ship.ts --setup",
@@ -26,7 +26,6 @@
   },
   "devDependencies": {
     "@clack/prompts": "1.7.0",
-    "@types/bun": "1.4.0",
-    "typescript": "7.0.2"
+    "@types/bun": "1.4.0"
   }
 }
