@@ -148,7 +148,6 @@ export function registrationView(config: AppConfig, input: { email?: string; pag
   return layout(config, "Connect your site", `<section class="auth-grid">
     <div class="intro">
       <svg class="intro-logo" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.75 10.375C1.75 10.4911 1.75 10.5491 1.75482 10.598C1.80158 11.0728 2.17721 11.4484 2.65198 11.4952C2.70087 11.5 2.75892 11.5 2.875 11.5H12.125C13.0678 11.5 13.5392 11.5 13.8321 11.2071C14.125 10.9142 14.125 10.4428 14.125 9.5V6.75C14.125 5.80719 14.125 5.33579 13.8321 5.04289C13.5392 4.75 13.0678 4.75 12.125 4.75H3.5C2.79777 4.75 2.44665 4.75 2.19443 4.91853C2.08524 4.99149 1.99149 5.08524 1.91853 5.19443C1.75 5.44665 1.75 5.79777 1.75 6.5C1.75 7.20223 1.75 7.55335 1.91853 7.80557C1.99149 7.91476 2.08524 8.00851 2.19443 8.08147C2.44665 8.25 2.79777 8.25 3.5 8.25H6.625M5.5 9.375L6.625 8.25L5.5 7.125" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <p class="eyebrow">Easy, free, no strings attached</p>
       <h1>Forms for<br>static sites.</h1>
       <p class="lede">Point your HTML form at one URL and every submission lands in a private dashboard, ready to read, add notes, export, or delete.</p>
     </div>
@@ -175,7 +174,6 @@ export function aboutView(config: AppConfig, signedIn = false): string {
     ? `<a class="button-link" href="/admin">Open your dashboard <i class="icon icon-logo" aria-hidden="true"></i></a>`
     : `<a class="button-link" href="/">Create your first form <i class="icon icon-logo" aria-hidden="true"></i></a>`;
   return layout(config, "About", `<section class="about">
-    <p class="eyebrow">About</p>
     <h1>Why this exists</h1>
     <p class="about-lede">Static sites are easy to publish but hard to make interactive.</p>
     <p>A contact form usually means adding a hosted form builder or running an application server beside your site.</p>
@@ -296,7 +294,7 @@ export function accountView(config: AppConfig, email: string, csrf: string, sess
   </a>`).join("");
   return layout(config, "Account", `<section class="workspace admin-workspace">
     <header class="workspace-title admin-title">
-      <div><p class="eyebrow">Forms workspace</p><h1>Your forms</h1><p class="workspace-dek">Your endpoints, their submissions, and account settings.</p></div>
+      <div><h1>Your forms</h1><p class="workspace-dek">Your endpoints, their submissions, and account settings.</p></div>
       <div class="account-chip"><span>Signed in as</span><strong>${escapeHtml(email)}</strong></div>
     </header>
     <div class="admin-layout">
@@ -382,7 +380,7 @@ export function formView(config: AppConfig, form: { id: string; name: string; pa
   const requestSection = `<section class="submission-section request-section" id="request-log"><div class="section-heading"><div><p class="step">Activity</p><div class="heading-row"><h2>Request log</h2><span class="count-badge">${requestCount}</span></div><p class="request-caption">Every request to this endpoint, including rejected requests. Payloads and visitor details are never logged.</p></div></div>${requests.length ? `<div class="table-wrap"><table><thead><tr><th scope="col">Received</th><th scope="col">Method</th><th scope="col">Response</th><th scope="col">Detail</th><th scope="col">Duration</th><th scope="col">Request ID</th></tr></thead><tbody>${requestRows}</tbody></table></div>${totalRequestPages > 1 ? `<nav class="pager-nav" aria-label="Request log pages">${requestPage > 1 ? `<a class="icon-button" href="${pageHref(page, requestPage - 1, "request-log")}" aria-label="Newer requests"><i class="icon icon-chevron-left"></i></a>` : '<span class="icon-button is-disabled"><i class="icon icon-chevron-left"></i></span>'}<span class="pager-label">${requestPage} of ${totalRequestPages}</span>${requestPage < totalRequestPages ? `<a class="icon-button" href="${pageHref(page, requestPage + 1, "request-log")}" aria-label="Older requests"><i class="icon icon-chevron-right"></i></a>` : '<span class="icon-button is-disabled"><i class="icon icon-chevron-right"></i></span>'}</nav>` : ""}` : '<p class="request-empty">No endpoint requests recorded yet.</p>'}</section>`;
   return layout(config, form.name, `<section class="workspace">
     <p class="breadcrumb"><a class="ghost-link" href="/admin">Back to all forms</a></p>
-    <header class="workspace-title"><div><p class="eyebrow">${form.active ? "Active endpoint" : "Inactive endpoint"}</p><h1>${escapeHtml(form.name)}</h1></div><span class="endpoint-status${form.active ? " active" : ""}"><i aria-hidden="true"></i>${form.active ? "Accepting submissions" : "Endpoint disabled"}</span></header>
+    <header class="workspace-title"><div><h1>${escapeHtml(form.name)}</h1></div><span class="endpoint-status${form.active ? " active" : ""}"><i aria-hidden="true"></i>${form.active ? "Accepting submissions" : "Endpoint disabled"}</span></header>
     ${hasSubmissions ? inboxSection + requestSection + setupSection : setupSection + inboxSection + requestSection}
     <details class="danger-zone">
       <summary><span>Form settings</span><small>Endpoint control and deletion</small></summary>
