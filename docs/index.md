@@ -1,22 +1,22 @@
 # Shibumi Forms docs
 
-Point a plain HTML form at one URL and every submission lands in a private dashboard. These pages cover the hosted service and the self-hosted core.
+Point a plain HTML form at one URL and every submission lands in a private dashboard. These docs cover both the hosted service and self-hosting.
 
-## Start here
+## How-to guides
 
-1. [Connect your form](/docs/connect-form): register a page, copy the endpoint, paste the snippet.
-2. Read [Data storage](/docs/data-storage) before using the free hosted service. It explains where submissions live, who can access them, and how deletion works.
-3. Use the [JSON API](/docs/json-api) if your client posts with `fetch` instead of a plain form.
-
-## Run your own
-
-- [Self-hosting](/docs/self-hosting) covers the container, compose file, and every environment variable.
-- [Backup and restore](/docs/backup-restore) is two commands and one SQLite file.
+- [Connect your form](/docs/connect-form): register a page, copy the endpoint, and add the HTML snippet.
+- [JSON API](/docs/json-api): submit from JavaScript with `fetch` and exact-origin CORS.
+- [Self-hosting](/docs/self-hosting): run the container behind a TLS reverse proxy and configure environment variables.
+- [Backup and restore](/docs/backup-restore): back up and restore the SQLite database on a self-hosted instance.
 
 ## Reference
 
-- [Limits](/docs/limits) documents hosted quotas and rate limits.
-- [Security and data handling](/docs/security) explains authentication, query isolation, logging, and deletion.
-- [Terms of service](/terms) and [Privacy policy](/privacy) apply to the free hosted service.
+- [Limits](/docs/limits): hosted quotas, per-request bounds, and rate-limit behavior.
+
+## Explanation and policies
+
+- [Data storage](/docs/data-storage): where hosted submissions live, who can access them, and how deletion works.
+- [Security and data handling](/docs/security): authentication, query isolation, logging, and deletion.
+- [Terms of service](/terms) and [Privacy policy](/privacy): terms for the free hosted service.
 
 Source and issues: [github.com/shibumistack/shibumi-forms](https://github.com/shibumistack/shibumi-forms).
