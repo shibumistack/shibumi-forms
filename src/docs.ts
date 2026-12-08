@@ -104,7 +104,7 @@ const rendered = new Map(PAGES.map((page, index) => {
       <div class="docs-nav">${sidebar(page.path)}</div>
     </aside>
     <article class="docs-article">
-      <header class="docs-article-head"><h1>${escape(page.title)}<span>.</span></h1><div>${escape(page.description)}</div></header>
+      <header class="docs-article-head"><p>${escape(page.section)}</p><h1>${escape(page.title)}<span>.</span></h1><div>${escape(page.description)}</div></header>
       <div class="docs-prose">${renderMarkdown(sources.get(page.path)!)}</div>
       <div class="docs-pager" role="navigation" aria-label="Documentation pages">${pager(index)}</div>
     </article>
