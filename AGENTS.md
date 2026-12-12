@@ -27,7 +27,6 @@ shibumistack.dev is the canonical source for shared artifacts; when it publishes
 - GitHub transfer redirects hide stale remotes, but `bun ship` compares origin URL text. Keep `origin` at `git@github.com:shibumistack/shibumi-forms.git`.
 - Request history middleware must run before global `bodyLimit` in `src/app.ts`; moving it later drops oversized `413` requests from dashboard.
 - `Referrer-Policy: no-referrer` makes Chrome send `Origin: null` on same-origin form POSTs; breaks `sameOrigin()` CSRF check. Keep `same-origin` in security.ts.
-- Alpha server `~/.local/bin/ensure-forms-caddy` (systemd user timer `forms-caddy-route`) hardcodes Caddy vhost headers for forms.shibumistack.dev; proxy overrides app headers. Edit script + `FORCE=1 ~/.local/bin/ensure-forms-caddy` to reload. Referrer-Policy removed; X-Frame-Options/nosniff/HSTS still hardcoded there.
 - CSS mask icons need BOTH `public/assets/icons/<name>.svg` AND `.icon-<name> { mask-image: url(...) }` in styles.css; missing rule renders a solid box (happened twice: copy, send).
 - Compose interpolation (`${SHIBUMI_PORT:-9001}`) reads `.env` only. Container app env comes from `.env.production`, falling back to `.env` (ship deploys keep secrets in `.env` on the server).
 - `scripts/ship.ts` is vendored and self-updating; excluded from tsconfig (fails strict). Commit its self-update bump after `bun ship`.
